@@ -1,0 +1,5 @@
+numpy
+pyobjc-framework-Cocoa
+pyobjc-framework-CoreMedia
+pyobjc-framework-Quartz
+pyobjc-framework-ScreenCaptureKit

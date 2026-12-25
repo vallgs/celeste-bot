@@ -17,10 +17,11 @@ def position():
     y = pos["Y"]
     return x, y
 
-def jouer(fichier):
+def jouer(fichier, adresse=ADRESSE):
     chemin = os.path.abspath(fichier)
-    urllib.request.urlopen(ADRESSE + "/tas/playtas?filePath=" + chemin).read()
+    urllib.request.urlopen(adresse + "/tas/playtas?filePath=" + chemin).read()
 
-jouer("salle1.tas")
-time.sleep(6)
-print(position())
+if __name__ == "__main__":
+    jouer("salle1.tas")
+    time.sleep(6)
+    print(position())

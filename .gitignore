@@ -1,1 +1,12 @@
 *.tas
+__pycache__/
+essais/
+copies/
+!solutions/*.tas
+partie/
+.venv/
+
+*.avant
+*.boucle
+pico8/classique
+pico8/carte.txt

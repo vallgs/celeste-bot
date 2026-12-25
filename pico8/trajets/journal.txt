@@ -1,0 +1,13 @@
+salle 21 : 126 images, 118614 situations
+salle 22 : 68 images, 92907 situations
+salle 23 : 75 images, 56592 situations
+salle 24 : 75 images, 79728 situations
+salle 25 : 120 images, 99518 situations
+salle 26 : 98 images, 247585 situations
+salle 27 : 150 images, 137445 situations
+salle 28 : 65 images, 238418 situations
+salle 29 : 63 images, 203713 situations
+salle 30 : 33 images, 23635 situations
+FINI
+salle 21 : 132 images, 162144 situations
+FINI

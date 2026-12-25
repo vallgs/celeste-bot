@@ -20,7 +20,11 @@ mouvements = [
     (60, [])
 ]
 
-with open("salle1.tas", "w") as fichier:
-    fichier.write(debut)
-    for image, touches in mouvements:
-        fichier.write(ligne(image, touches) + "\n")
+def ecrire(liste, nom):
+    with open(nom, "w") as fichier:
+        fichier.write(debut)
+        for image, touches in liste:
+            fichier.write(ligne(image, touches) + "\n")
+
+if __name__ == "__main__":
+    ecrire(mouvements, "salle1.tas")
