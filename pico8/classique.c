@@ -1,4 +1,5 @@
 /* Celeste Classic (la version PICO-8 cachee dans Celeste) recopie en C, et une recherche du chemin de chaque salle.
+   Le mini-jeu d'origine : Copyright (c) 2018 Noel Berry, licence MIT (voir pico8/LICENSE).
 
    Le jeu tourne a 30 images par seconde. A chaque image, on essaie toutes les touches utiles, on garde les situations
    jamais vues, et on s'arrete des que Madeline sort par le haut (ou touche le drapeau, dans la derniere salle).

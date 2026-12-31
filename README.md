@@ -114,3 +114,11 @@ Le jouer dans le vrai jeu (ouvrir le jeu, aller au début du chapitre, puis lanc
 **Le jeu** : Celeste, de Maddy Thorson, Noel Berry et toute l'équipe d'Extremely OK Games. Ce projet n'est pas lié à eux.
 
 **Le code** : par [vallgs](https://github.com/vallgs), avec l'aide de Claude (Anthropic), qui a écrit la plus grande partie du bot et du simulateur.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE) : tu peux l'utiliser, le modifier et le partager, à condition de garder la mention de l'auteur.
+
+- `pico8/classique.c` recopie en C le mini-jeu caché, dont [le code](https://github.com/NoelFB/Celeste/tree/master/Source/PICO-8) a été publié par Noel Berry, lui aussi sous [licence MIT](pico8/LICENSE).
+- `simulateur/` refait en C les règles du jeu. [Le code de Madeline](https://github.com/NoelFB/Celeste/tree/master/Source/Player) a été publié de la même façon.
+- Le jeu Celeste, son nom et ses images ne sont pas couverts par cette licence, y compris les petites captures d'écran rangées dans `solutions/`.
