@@ -356,7 +356,8 @@ class Jeu:
         self.adresse = f"http://localhost:{port}"
         self.nom = os.path.join(DOSSIER, "essais", str(port))
         self.mesures = self.nom + ".txt"
-        self.numero = int(time.time()) % 100000  # jamais le meme nom qu'au lancement precedent
+        self.numero = int(time.time() * 1000) % 1000000000  # jamais un nom deja pris, meme par un autre programme lance a la meme seconde
+        # (sinon la copie peut rejouer l'ancien essai au lieu de relire le fichier)
         self.photo_de = None  # le point de depart garde en photo dans cette fenetre
         self.pesee = time.time() + random.random() * 60     # derniere mesure de sa memoire
         os.makedirs(os.path.dirname(self.nom), exist_ok=True)
@@ -398,7 +399,7 @@ class Jeu:
             vieux = f"{self.nom}_{self.numero - 2}.tas"
             if os.path.exists(vieux):
                 os.remove(vieux)
-            debut, limite = time.time(), time.time() + secondes + total / 400
+            debut, limite = time.time(), time.time() + secondes + total / float(os.environ.get("LENT", "400"))
             relance = debut + 1
             while time.time() < limite:
                 time.sleep(0.005 if signal else 0.025)
@@ -603,6 +604,7 @@ def lire_mesures(chemin):
             elan = int(elan[2]) - int(elan[1]) if elan else None
             images.append({
                 "x": x, "y": y, "vx": vx, "vy": vy,
+                **({"brut": texte} if os.environ.get("INFO_PLUS") else {}),      # pour enqueter : la ligne telle que le jeu l'ecrit
                 # (elle la tient un instant avant de la lancer : ce n'est pas une scene, sauf la derniere fois)
                 "mode": "StElan" if cases[6] == "StDummy" and elan else cases[6],
                 "temps": int(cases[3].split("(")[-1].rstrip(")") or 0),   # n'avance pas quand tout est fige
@@ -2171,6 +2173,9 @@ def chercher(equipe, debut, avant, depart, boussole, gagne, verifier=None, trace
     # (contre l'autre Madeline non plus : ses tirs et ses rayons vont et viennent)
     rythme = 30 if any(o["nom"] in ("friendlyGhost", "finalBoss") for o in boussole.salle.objets) else 0
     recul = 150 if rythme else 250
+    # Les boules de feu tournent sans arret : la meme place n'est pas la meme situation un peu plus tard.
+    if any(o["nom"] == "fireBall" for o in boussole.salle.objets):
+        rythme = rythme or 20
     # Les blocs musicaux changent toutes les 80 images : ce qui compte est l'endroit ou l'on en est de la mesure.
     mesure = any(o["nom"] == "cassetteBlock" for o in boussole.salle.objets)
     # Les araignees qui tournent autour d'un pilier font un tour en 108 images.
@@ -2282,6 +2287,7 @@ def chercher(equipe, debut, avant, depart, boussole, gagne, verifier=None, trace
                     possibles = AVEC_THEO
                 elif abs(im["theo"][0] - im["x"]) < 40 and abs(im["theo"][1] - im["y"]) < 40:
                     possibles = possibles + PRENDRE_THEO
+            possibles = possibles + getattr(boussole, "conseils", lambda im: [])(im)     # (les gestes d'un trace connu)
             suites = [adapter(action, (chemin or avant)[-1][1]) for action in possibles]
             groupes.append((chemin, suites))
             attendu[id(chemin)] = im

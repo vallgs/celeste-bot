@@ -132,7 +132,7 @@ def caler(clavier, x, y, appuis=24, nage=False, seulement_accroupie=False):
     """
     clavier.preparer()
     envois = []
-    with Film(clavier.pid, garder=lambda photo: photo[:, :max(160, x * 3 + (110 if nage else 30))]) as film:
+    with Film(clavier.pid, garder=lambda photo: photo[:, :max(176, x * 3 + (110 if nage else 30))]) as film:
         if film.taille != TAILLE:
             raise EssaiRate(f"La fenetre fait {film.taille} au lieu de {TAILLE}.")
         instant = time.perf_counter() + 0.4
@@ -201,7 +201,11 @@ def caler(clavier, x, y, appuis=24, nage=False, seulement_accroupie=False):
     bons = essais[accords == accords.max()]
     print(f"calage : {accords.max()} appuis d'accord sur {len(vus)} vus, "
           f"a {(bons[-1] - bons[0]) * 500 + 0.1:.1f} ms pres", flush=True)
+    clavier.accords = int(accords.max())
     clavier.repere = float(bons.mean()), centre
+    if accords.max() >= 18 and bons[-1] - bons[0] < 0.006:       # un calage sur : on garde l'ecart entre l'image lue et l'image qui ecoute les touches
+        with open(REPERE + "l", "a") as fichier:
+            fichier.write(json.dumps([clavier.pid, (float(bons.mean()) * 60 + centre) % 1, time.time()]) + "\n")
     with open(REPERE, "w") as fichier:          # il servira encore tant que le jeu reste ouvert
         json.dump([clavier.pid, *clavier.repere, time.time()], fichier)
     return float(bons.mean())
@@ -229,7 +233,7 @@ def recaler(clavier):
     Madeline, donc utilisable la ou elle ne peut pas rester sans bouger."""
     depart, centre = clavier.repere
     clavier.preparer()
-    with Film(clavier.pid, garder=lambda photo: photo[:80, :160].copy()) as film:
+    with Film(clavier.pid, garder=lambda photo: photo[:80, :176].copy()) as film:
         time.sleep(0.8)
     lus = [(t, lire_chrono(photo)) for t, photo in film.photos]
     lus = [(t, n) for t, n in lus if n is not None]
@@ -290,7 +294,7 @@ def attendre_le_chrono(pid, secondes=25):
     """Le chrono part quand le joueur prend la main sur Madeline."""
     limite = time.time() + secondes
     while time.time() < limite:
-        with Film(pid, garder=lambda photo: photo[:80, :160]) as film:
+        with Film(pid, garder=lambda photo: photo[:80, :176]) as film:
             time.sleep(0.4)
         lus = [n for n in (lire_chrono(photo) for _, photo in film.photos) if n is not None]
         if len(lus) > 12 and 10 < (lus[-1] - lus[0]) % 1000 < 60:

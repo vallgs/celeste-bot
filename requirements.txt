@@ -1,4 +1,5 @@
 numpy
+pillow
 pyobjc-framework-Cocoa
 pyobjc-framework-CoreMedia
 pyobjc-framework-Quartz

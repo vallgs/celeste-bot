@@ -20,6 +20,8 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 TAILLE = (960, 568)
 LIGNES, COLONNES = (59, 73), (86, 100, 113)      # les trois petits chiffres du chrono
 DECALAGE = 21
+HEURE = 46          # au bout d'une heure, "1:" s'ajoute devant
+BANDE = 142      # la ou s'arrete la bande noire du chrono
 MODELES = np.load(os.path.join(DOSSIER, "chiffres.npy")).astype(np.float32)
 AUTOUR = np.pad(MODELES > 60, ((0, 0), (1, 1), (1, 1)))       # chaque chiffre et son lisere noir, sans le decor
 AUTOUR = np.any([AUTOUR[:, 1 + dy:15 + dy, 1 + dx:13 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
@@ -34,11 +36,36 @@ def lire_chrono(photo):
 
     Apres dix minutes, un chiffre de plus pousse les autres vers la droite."""
     numero = _lire_a(photo, 0)
-    return _lire_a(photo, DECALAGE) if numero is None else numero
+    if numero is None:
+        numero = _lire_a(photo, DECALAGE)
+    return _lire_heure(photo) if numero is None else numero
+
+
+def _lire_heure(photo):
+    """Au-dela d'une heure, les trois petits chiffres sont hors de la bande noire, en plein decor.
+
+    Les grands chiffres donnent leur couleur ; on ne compare ensuite que chaque chiffre et son lisere."""
+    zone = photo[LIGNES[0] - 4:LIGNES[1], :176, 2].astype(np.float32)      # le rouge : le decor de Farewell est bleu
+    clair = 0.8 * float(np.percentile(zone[:, 20:123], 96))
+    if clair < 40 or zone[4:12, :18].mean() > 25:      # pas de bande noire : pas de chrono
+        return None
+    zone = np.minimum(zone[4:] / clair, 1.1)
+    millisemes = 0
+    for colonne in COLONNES:
+        notes = []
+        for modele, autour in zip(MODELES, AUTOUR):
+            masque, trait = autour[:, 1:11], modele[:, 1:11] / BLANC
+            notes.append(min(((zone[:, x + 1:x + 11] - trait)[masque] ** 2).mean()
+                             for x in range(colonne + HEURE - 2, colonne + HEURE + 3)))
+        ordre = np.argsort(notes)
+        if notes[ordre[0]] > 0.13 or notes[ordre[1]] < 1.18 * notes[ordre[0]]:
+            return None
+        millisemes = millisemes * 10 + int(ordre[0])
+    return IMAGE_DE.get(millisemes)
 
 
 def _lire_a(photo, decalage):
-    zone = photo[LIGNES[0]:LIGNES[1], :160, :3].astype(np.float32).mean(-1)
+    zone = photo[LIGNES[0]:LIGNES[1], :176, :3].astype(np.float32).mean(-1)
     # Partie d'un point de passage, la course ne compte pas : le jeu ecrit alors son chrono en gris. On le ramene au blanc.
     gris = np.percentile(zone[:, COLONNES[0] + decalage:COLONNES[1] + decalage + 11], 96)
     if 60 < gris < 0.8 * BLANC:
@@ -57,7 +84,12 @@ def _lire_a(photo, decalage):
                      for modele, autour in zip(MODELES, AUTOUR)]
             ordre = np.argsort(notes)
             if notes[ordre[0]] > 2500 or notes[ordre[1]] < 1.3 * notes[ordre[0]]:
-                return None
+                # Sur un fond clair, son lisere se perd aussi : hors de la bande, on ne garde que le trait du chiffre.
+                notes = [min(((np.minimum(case, BLANC) - modele[:, 1:11])[trait[:, 1:11] | (autour[:, 1:11] & (np.arange(x + 1, x + 11) < BANDE))] ** 2).mean()
+                             for case, x in zip(cases, range(x0 - 2, x0 + 3))) for modele, autour, trait in zip(MODELES, AUTOUR, MODELES > 60)]
+                ordre = np.argsort(notes)
+                if notes[ordre[0]] > 2500 or notes[ordre[1]] < 1.3 * notes[ordre[0]]:
+                    return None
         millisemes = millisemes * 10 + int(ordre[0])
     return IMAGE_DE[millisemes]
 

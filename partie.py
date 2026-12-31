@@ -23,6 +23,8 @@ REGLAGES = {
     "settings.celeste": {
         r"<WindowScale>\d+": "<WindowScale>2", r"<Fullscreen>\w+": "<Fullscreen>false",
         r"<LaunchInDebugMode>\w+": "<LaunchInDebugMode>false",     # une partie normale
+        # sans synchro verticale, le jeu calcule ses images a l'heure au lieu d'attendre l'ecran : les touches tombent juste
+        r"<VSync>\w+": "<VSync>false",
         r"<SpeedrunClock>\w+": "<SpeedrunClock>true",       # le chrono du chapitre, pour se caler
         r"(<Jump>\s*<Keyboard>\s*<Keys>C</Keys>)": r"\1\n      <Keys>K</Keys>",
         r"(<Dash>\s*<Keyboard>\s*<Keys>X</Keys>)": r"\1\n      <Keys>S</Keys>\n      <Keys>N</Keys>",
@@ -42,7 +44,10 @@ def pid_du_jeu():
     with open(PID) as fichier:
         pere = fichier.read().strip()
     enfants = subprocess.run(["pgrep", "-P", pere], capture_output=True, text=True).stdout.split()
-    return int(enfants[0]) if enfants else None
+    if enfants:
+        return int(enfants[0])
+    vivant = subprocess.run(["ps", "-o", "comm=", "-p", pere], capture_output=True, text=True).stdout
+    return int(pere) if "Celeste" in vivant else None
 
 
 def ouvrir():
@@ -63,9 +68,12 @@ def ouvrir():
     with open(sans_tas, "w") as fichier:
         fichier.write("CelesteTAS.zip\n")
     milieu = dict(os.environ, EVEREST_SAVEPATH=DOSSIER, EVEREST_LOG_FILENAME="log-partie.txt",
-                  SteamAppId="504230", SteamGameId="504230")
+                  SteamAppId="504230", SteamGameId="504230",
+                  PRIORITE=os.path.join(os.path.dirname(DOSSIER), "outils_mac", "priorite.dylib"),
+                  DYLD_LIBRARY_PATH=os.path.join(RESSOURCES, "lib64-osx") + ":")      # Everest se relancerait pour l'ajouter
     with open(os.path.join(DOSSIER, "sortie.txt"), "w") as sortie:
-        jeu = subprocess.Popen(["./Celeste", "--disable-splash", "--blacklist", sans_tas], cwd=RESSOURCES,
+        # (voir lanceur.py : sans le statut d'application, macOS interrompt le jeu des que le Mac est charge)
+        jeu = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(DOSSIER), "lanceur.py"), "./Celeste", "--disable-splash", "--blacklist", sans_tas], cwd=RESSOURCES,
                                env=milieu, stdout=sortie, stderr=sortie, start_new_session=True)
     with open(PID, "w") as fichier:
         fichier.write(str(jeu.pid))

@@ -10,3 +10,16 @@ partie/
 *.boucle
 pico8/classique
 pico8/carte.txt
+
+# le simulateur : programmes compiles (simulateur/compiler.sh les refait) et salles extraites du jeu
+simulateur/mondes/
+simulateur/chercher
+simulateur/chercher_d
+simulateur/chercher_g
+simulateur/chercher_x
+simulateur/suivre
+simulateur/suivre_x
+simulateur/raccord
+simulateur/rejouer
+*.dylib
+.DS_Store

@@ -34,7 +34,7 @@ REGLAGES = {
                                        # ce que le bot veut lire en plus a chaque image : combien de temps elle peut
                                        # encore voler avec une plume, et si elle est en train de se transformer
                                        r"(?m)^InfoCustomTemplate:.*\n(?:[ \t]+.*\n|\n)*":
-                                       "InfoCustomTemplate: 'Vol: {Player.starFlyTimer} {Player.starFlyTransforming} Kevin: {CrushBlock.crushDir} Dashs: {Player.Dashes} Elan: {BadelineBoost.nodeIndex}/{BadelineBoost.nodes.Length} Noyau: {Level.CoreMode}'\n"},
+                                       "InfoCustomTemplate: 'Vol: {Player.starFlyTimer} {Player.starFlyTransforming} Kevin: {CrushBlock.crushDir} Dashs: {Player.Dashes} Elan: {BadelineBoost.nodeIndex}/{BadelineBoost.nodes.Length} Noyau: {Level.CoreMode}" + os.environ.get("INFO_PLUS", "") + "'\n"},
 }
 
 

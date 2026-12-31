@@ -96,6 +96,7 @@ class Salle:
                     if t != "0" and c < self.larg and r < self.long}
         self.decors = [boite for plan in ("fgdecals", "bgdecals")
                        for decor in parties.get(plan, {}).get("enfants", []) for boite in self._decor(decor)]
+        self.mur_net = set(self.mur)      # sans les decors solides, pour le simulateur qui les place au pixel pres
         for x, y, w, h in self.decors:      # une case est un mur si son centre est dans le decor
             self.mur |= {(c, r) for c in range(self.larg) for r in range(self.long)
                          if x <= c * 8 + 4 < x + w and y <= r * 8 + 4 < y + h}
@@ -115,6 +116,7 @@ class Salle:
         # Une salle ou Madeline ne peut jamais reapparaitre n'est qu'un decor : le jeu n'y laisse pas entrer.
         self.factice = not any(o["nom"] == "player" for o in self.objets)
         self.vent = niveau.get("windPattern") or "None"
+        self.regard = (48 * float(niveau.get("cameraOffsetX") or 0), 32 * float(niveau.get("cameraOffsetY") or 0))  # la camera regarde plus loin devant
         # Dans "l'espace" on flotte, et qui tombe tout en bas revient par le haut.
         self.espace = bool(niveau.get("space"))
         self.zones = [self._placer(z) for z in parties.get("triggers", {}).get("enfants", [])]
